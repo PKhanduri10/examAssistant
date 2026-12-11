@@ -17,7 +17,6 @@ export class PaperAnalysisAgent implements IAgent {
     console.log("Paper Analysis Agent started");
     console.log("Task:", task);
     console.log("Context:", context);
-
     return {
       taskId: task.taskId,
       agentType: this.agentType,

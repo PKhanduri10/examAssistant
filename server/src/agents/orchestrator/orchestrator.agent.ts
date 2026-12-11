@@ -7,11 +7,20 @@ import type {
   AgentContext
 } from "../../types/agent.types.js";
 
+import type {
+  OrchestrationPlan
+} from "./orchestratorPlan.types.js";
+
+import { OrchestratorPlanner } from "./orchestratorPlanner.service.js";
+import { OrchestratorExecutor } from "./orchestratorExecutor.service.js";
+
 export class OrchestratorAgent implements IAgent {
+
   readonly agentType = "orchestrator" as const;
 
   constructor(
-    private readonly registry: AgentRegistry
+    private readonly registry: AgentRegistry,
+    private readonly planner: OrchestratorPlanner
   ) {}
 
   async execute(
@@ -21,34 +30,49 @@ export class OrchestratorAgent implements IAgent {
 
     console.log("Orchestrator Agent started");
 
-    // Step 1: Find the required agent
-    const paperAnalysisAgent =
-      this.registry.getAgent("paperAnalysis");
+    try {
 
-    // Step 2: Prepare a task for that agent
-    const delegatedTask: AgentTask = {
-      taskId: `${task.taskId}-paper-analysis`,
-      agentType: "paperAnalysis",
-      instruction: task.instruction,
-      input: task.input
-    };
+      // Step 1: Ask LLM to create an execution plan
+      const plan: OrchestrationPlan =
+        await this.planner.createPlan(task.instruction);
 
-    // Step 3: Execute the specialised agent
-    const paperAnalysisResponse =
-      await paperAnalysisAgent.execute(
-        delegatedTask,
+      console.log("Generated Plan:", plan);
+
+      // Step 2: Create Executor
+      const executor = new OrchestratorExecutor(
+        this.registry
+      );
+
+      // Step 3: Execute the plan
+      const results = await executor.executePlan(
+        plan,
+        task,
         context
       );
 
-    // Step 4: Return the agent's result
-    return {
-      taskId: task.taskId,
-      agentType: this.agentType,
-      status: paperAnalysisResponse.status,
-      result: {
-        message: "Paper analysis delegation completed",
-        agentResults: [paperAnalysisResponse]
-      }
-    };
+      // Step 4: Return final results
+      return {
+        taskId: task.taskId,
+        agentType: this.agentType,
+        status: "success",
+        result: {
+          intent: plan.intent,
+          description: plan.description,
+          agentResults: results
+        }
+      };
+
+    } catch (error) {
+
+      return {
+        taskId: task.taskId,
+        agentType: this.agentType,
+        status: "failed",
+        result: null,
+        error: error instanceof Error
+          ? error.message
+          : "Orchestration failed"
+      };
+    }
   }
 }

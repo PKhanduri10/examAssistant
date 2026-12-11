@@ -1,0 +1,27 @@
+{
+  "totalQuestions": 1,
+  "questions": [
+    {
+      "questionId": "TEST-MATH-001",
+      "questionText": "What is the LCM of 12 and 18?",
+      "subject": "Mathematics",
+      "chapter": "Real Numbers",
+      "topic": "LCM",
+      "questionType": "mcq",
+      "marks": 1,
+      "year": 2025,
+      "source": {
+        "fileName": "test-paper.pdf",
+        "filePath": "knowledge/questionPapers/Mathematics/test-paper.pdf",
+        "pageNumber": null,
+        "questionNumber": "1"
+      },
+      "options": [
+        "36",
+        "24",
+        "18",
+        "12"
+      ]
+    }
+  ]
+}
